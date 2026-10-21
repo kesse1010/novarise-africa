@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -26,6 +27,23 @@ const NAV = [
 export default function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -35,55 +53,43 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside
-      style={{
-        width: "240px",
-        minHeight: "100vh",
-        background: "#1C1C1C",
-        color: "#F7F3EA",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <div style={{ padding: "1.5rem", borderBottom: "1px solid rgba(247,243,234,0.1)" }}>
-        <div style={{ fontWeight: 600, fontSize: "1.1rem" }}>NovaRise Admin</div>
+    <>
+      <div className="admin-topbar">
+        <span>NovaRise Admin</span>
+        <button
+          type="button"
+          className="admin-menu-btn"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </div>
-      <nav style={{ flex: 1, padding: "1rem 0", overflowY: "auto" }}>
-        {NAV.map((item) => {
-          const active = pathname === item.href;
-          return (
+
+      <div className={open ? "admin-overlay open" : "admin-overlay"} onClick={() => setOpen(false)} />
+
+      <aside className={open ? "admin-sidebar open" : "admin-sidebar"}>
+        <div className="admin-sidebar-head">NovaRise Admin</div>
+        <nav className="admin-nav">
+          {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              style={{
-                display: "block",
-                padding: "0.75rem 1.5rem",
-                color: active ? "#C8A96B" : "#F7F3EA",
-                background: active ? "rgba(200,169,107,0.1)" : "transparent",
-                fontSize: "0.9rem",
-                fontWeight: active ? 600 : 400,
-              }}
+              className={pathname === item.href ? "admin-link active" : "admin-link"}
             >
               {item.label}
             </Link>
-          );
-        })}
-      </nav>
-      <div style={{ padding: "1.5rem", borderTop: "1px solid rgba(247,243,234,0.1)" }}>
-        <button
-          onClick={handleSignOut}
-          style={{
-            width: "100%",
-            padding: "0.625rem",
-            background: "transparent",
-            border: "1px solid rgba(247,243,234,0.2)",
-            color: "#F7F3EA",
-            cursor: "pointer",
-          }}
-        >
-          Sign Out
-        </button>
-      </div>
-    </aside>
+          ))}
+        </nav>
+        <div className="admin-sidebar-foot">
+          <button type="button" onClick={handleSignOut} className="admin-signout">
+            Sign Out
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }
