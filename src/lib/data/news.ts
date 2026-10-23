@@ -2,13 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { uniqueSlug } from "@/lib/slug";
 
 export async function createNewsArticle(formData: FormData) {
   const supabase = await createClient();
   const published = formData.get("published") === "on";
+  const rawSlug = String(formData.get("slug") || "") || String(formData.get("title") || "");
+  const slug = await uniqueSlug("news", rawSlug);
+
   const { error } = await supabase.from("news").insert({
     title: formData.get("title"),
-    slug: formData.get("slug"),
+    slug,
     excerpt: formData.get("excerpt"),
     content: formData.get("content"),
     category: formData.get("category"),
@@ -24,11 +28,14 @@ export async function createNewsArticle(formData: FormData) {
 export async function updateNewsArticle(id: string, formData: FormData) {
   const supabase = await createClient();
   const published = formData.get("published") === "on";
+  const rawSlug = String(formData.get("slug") || "") || String(formData.get("title") || "");
+  const slug = await uniqueSlug("news", rawSlug, id);
+
   const { error } = await supabase
     .from("news")
     .update({
       title: formData.get("title"),
-      slug: formData.get("slug"),
+      slug,
       excerpt: formData.get("excerpt"),
       content: formData.get("content"),
       category: formData.get("category"),

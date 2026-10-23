@@ -82,8 +82,8 @@ export default function ImpactStoriesManager({ stories }: { stories: Story[] }) 
             <input name="title" required defaultValue={editing?.title ?? ""} style={inputStyle} />
           </div>
           <div style={fieldWrap}>
-            <label style={labelStyle}>Slug</label>
-            <input name="slug" required defaultValue={editing?.slug ?? ""} style={inputStyle} />
+            <label style={labelStyle}>Slug (optional - leave blank to auto-generate from the title)</label>
+            <input name="slug" defaultValue={editing?.slug ?? ""} style={inputStyle} placeholder="Leave blank to auto-generate" />
           </div>
           <div style={fieldWrap}>
             <label style={labelStyle}>Category</label>
