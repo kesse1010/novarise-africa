@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/tsela/categories", label: "TSELA Categories" },
   { href: "/admin/tsela/editions", label: "TSELA Editions" },
   { href: "/admin/tsela/winners", label: "TSELA Winners" },
+  { href: "/admin/tsela/nominees", label: "TSELA Nominees" },
   { href: "/admin/impact", label: "Impact" },
   { href: "/admin/impact-stories", label: "Impact Stories" },
   { href: "/admin/news", label: "News" },

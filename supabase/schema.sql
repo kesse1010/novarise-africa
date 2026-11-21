@@ -431,3 +431,38 @@ create policy "admin delete storage" on storage.objects for delete
 insert into site_settings (organisation_name, tagline, phone_primary, phone_secondary)
 values ('NovaRise Africa', 'Empowering Excellence. Inspiring Africa.', '0247892644', '0509228743')
 on conflict do nothing;
+-- =========================================================
+-- TSELA NOMINEE PROFILES
+-- =========================================================
+
+create table nominee_profiles (
+  id uuid primary key default uuid_generate_v4(),
+  name text not null,
+  slug text unique not null,
+  edition_label text not null default '2026/2027',
+  institution text,
+  category text,
+  photo_url text,
+  background text,
+  achievement text,
+  experience_skills text,
+  professional_interest text,
+  future_impact text,
+  published boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index idx_nominee_profiles_slug on nominee_profiles(slug);
+create index idx_nominee_profiles_published on nominee_profiles(published, sort_order);
+
+create trigger trg_updated_at before update on nominee_profiles
+  for each row execute function set_updated_at();
+
+alter table nominee_profiles enable row level security;
+
+create policy "public read published nominees" on nominee_profiles for select using (published = true or is_admin());
+create policy "admin write nominees" on nominee_profiles for insert with check (is_admin());
+create policy "admin update nominees" on nominee_profiles for update using (is_admin()) with check (is_admin());
+create policy "admin delete nominees" on nominee_profiles for delete using (is_admin());
